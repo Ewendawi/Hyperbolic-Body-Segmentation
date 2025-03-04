@@ -1,0 +1,1183 @@
+{
+  "config": {
+    "seed": 42,
+    "device": "cuda",
+    "num_workers": 4,
+    "debug": {
+      "backbone_grad": false,
+      "backbone_grad_steps": 3,
+      "print_timing": false
+    },
+    "data": {
+      "dataset": "cihp",
+      "prefix": "./",
+      "train_list": "data/cihp/train.txt",
+      "val_list": "data/cihp/val.txt",
+      "num_classes": 20,
+      "image_size": 384,
+      "train_limit": 20000,
+      "val_limit": 4000
+    },
+    "train": {
+      "epochs": 20,
+      "batch_size": 32,
+      "use_amp": true,
+      "lr": 0.001,
+      "backbone_lr": 0.0001,
+      "weight_decay": 0.0001,
+      "eval_every": 1,
+      "save_dir": "runs/baseline_ci_hp"
+    },
+    "model": {
+      "name": "hrnet_w18_hyperbolic",
+      "backbone_name": "hrnet_w18_small",
+      "pretrained": true,
+      "head_channels": 256,
+      "dropout": 0.0,
+      "freeze_backbone": true,
+      "backbone_train_keys": [
+        "stage3",
+        "stage4"
+      ]
+    },
+    "hyperbolic": {
+      "enable_debug": true,
+      "model": "poincare",
+      "dim": 32,
+      "curvature": 1.0,
+      "clip_r": 0.99999,
+      "scale_init": 0.1,
+      "trainable_scale": false,
+      "trainable_curvature": false,
+      "dh_sample_k": 1024,
+      "use_distance_classifier": true,
+      "distance_temperature": 1.2,
+      "distance_proto_radial_penalty_r0": 0.98,
+      "distance_proto_radial_penalty_weight": 0.0,
+      "distance_proto_radial_penalty_mode": "hinge",
+      "pixel_radial_penalty_r0": 0.9999,
+      "pixel_radial_penalty_weight": 0.0,
+      "pixel_radial_penalty_mode": "hinge",
+      "pixel_radial_penalty_sample_k": 8192,
+      "use_gyroplane_classifier": false,
+      "gyroplane_temperature": 1.2,
+      "gyroplane_num_chunk": 2
+    },
+    "hierarchy_loss": {
+      "enable": true,
+      "weight": 0.2,
+      "geometry": "euclidean",
+      "mode": "regression",
+      "sampling": "prototype",
+      "samples_per_part": 16,
+      "pairs_per_batch": 1024,
+      "triplets_per_batch": 1024,
+      "same_class_target": 0.5,
+      "alpha_init": 0.0,
+      "alpha_ema": 0.99,
+      "alpha_warmup_steps": 200,
+      "nan_to_num": true,
+      "ignore_index": 0
+    },
+    "consistency_loss": {
+      "enable": false,
+      "weight": 0.05,
+      "mode": "tangent_mean",
+      "sampling": "prototype",
+      "samples_per_part": 16,
+      "min_children": 2,
+      "ignore_index": 0,
+      "edge_hops": 2,
+      "edge_pairs_per_image": 128,
+      "edge_loss": "hinge",
+      "edge_tau": 1.0,
+      "nan_to_num": true
+    }
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "metrics": {
+        "loss": 1.3853018478393555,
+        "miou": 0.22722592949867249,
+        "tde": 0.5373717677593232,
+        "hcs": 0.8587062568664551,
+        "hyperbolic": {
+          "h_norm_mean": 0.9863265814781189,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 10.660495903015137,
+          "dh_p90": 15.549331970214844,
+          "dh_p99": 16.360967376708984,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 1.2227697717666626,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.7782699483320117,
+          "proto_norm_max_median": 0.8950140476226807,
+          "proto_norm_mean_mean": 0.7596172972299159,
+          "proto_norm_mean_median": 0.8767862319946289
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.054474763572216034,
+        "hierarchy_stats": {
+          "alpha": 0.2658652365207672,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 0.9800449013710022,
+            "p90": 1.4913653135299683,
+            "p99": 1.7061426639556885,
+            "mean": 0.9022559523582458,
+            "max": 1.764521837234497
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.9412685036659241,
+            "p99": 0.9966405034065247,
+            "max": 0.9993436932563782
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 2,
+      "metrics": {
+        "loss": 0.7023426644325257,
+        "miou": 0.28796252608299255,
+        "tde": 0.48510392451286316,
+        "hcs": 0.8612885189056396,
+        "hyperbolic": {
+          "h_norm_mean": 0.9765281791687012,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 9.921175598144531,
+          "dh_p90": 15.35531640625,
+          "dh_p99": 16.300175338745117,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.6907432710647583,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.9865053149223327,
+          "proto_norm_max_median": 0.988121747970581,
+          "proto_norm_mean_mean": 0.9670421761512756,
+          "proto_norm_mean_median": 0.9687870144844055
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.06345435231924057,
+        "hierarchy_stats": {
+          "alpha": 0.24779440462589264,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 0.9916396141052246,
+            "p90": 1.5118224620819092,
+            "p99": 1.6918721199035645,
+            "mean": 0.9031823873519897,
+            "max": 1.8513290882110596
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.9464870691299438,
+            "p99": 0.9898708462715149,
+            "max": 0.9997504353523254
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 3,
+      "metrics": {
+        "loss": 0.6244897450447082,
+        "miou": 0.3158434331417084,
+        "tde": 0.46422556948661803,
+        "hcs": 0.8714649062156677,
+        "hyperbolic": {
+          "h_norm_mean": 0.9671049056053161,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 8.797606391906738,
+          "dh_p90": 15.194167137145996,
+          "dh_p99": 16.256709030151367,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.6130250661849975,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.9968376220703125,
+          "proto_norm_max_median": 0.997070848941803,
+          "proto_norm_mean_mean": 0.9837505119323731,
+          "proto_norm_mean_median": 0.9841496348381042
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.05626142770051956,
+        "hierarchy_stats": {
+          "alpha": 0.251790851354599,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 1.0502166748046875,
+            "p90": 1.5122950077056885,
+            "p99": 1.687209963798523,
+            "mean": 0.9178284406661987,
+            "max": 1.7377958297729492
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.9501601457595825,
+            "p99": 0.998981773853302,
+            "max": 0.9997316598892212
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 4,
+      "metrics": {
+        "loss": 0.5816918195724488,
+        "miou": 0.3297213912010193,
+        "tde": 0.45260507106781006,
+        "hcs": 0.8745650863647461,
+        "hyperbolic": {
+          "h_norm_mean": 0.9644384450912475,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 8.470490230560303,
+          "dh_p90": 15.017047477722167,
+          "dh_p99": 16.236289779663085,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.5705848288059234,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.9989567070960998,
+          "proto_norm_max_median": 0.9989970326423645,
+          "proto_norm_mean_mean": 0.9895535308837891,
+          "proto_norm_mean_median": 0.9896511435508728
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.05617133527994156,
+        "hierarchy_stats": {
+          "alpha": 0.255022257566452,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 1.013200044631958,
+            "p90": 1.540366291999817,
+            "p99": 1.6737501621246338,
+            "mean": 0.9374216794967651,
+            "max": 1.7353065013885498
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.9546362161636353,
+            "p99": 0.9981683492660522,
+            "max": 0.9998493194580078
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 5,
+      "metrics": {
+        "loss": 0.5539695569038391,
+        "miou": 0.33109626173973083,
+        "tde": 0.4530237720012665,
+        "hcs": 0.8732890706062317,
+        "hyperbolic": {
+          "h_norm_mean": 0.9611033697128296,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 8.451334716796875,
+          "dh_p90": 15.196952476501465,
+          "dh_p99": 16.207220123291016,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.5430773568630218,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.9995727200508118,
+          "proto_norm_max_median": 0.9995853304862976,
+          "proto_norm_mean_mean": 0.9921937201499939,
+          "proto_norm_mean_median": 0.9922323226928711
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.04764809086918831,
+        "hierarchy_stats": {
+          "alpha": 0.2578367292881012,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 1.067396640777588,
+            "p90": 1.4814738035202026,
+            "p99": 1.6393494606018066,
+            "mean": 0.9391424655914307,
+            "max": 1.6818795204162598
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.9605037569999695,
+            "p99": 0.9986597299575806,
+            "max": 0.999801516532898
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 6,
+      "metrics": {
+        "loss": 0.5311089999198914,
+        "miou": 0.34472137689590454,
+        "tde": 0.44810131764411926,
+        "hcs": 0.8758516969680786,
+        "hyperbolic": {
+          "h_norm_mean": 0.9621188168525696,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 8.717744483947754,
+          "dh_p90": 15.425671493530274,
+          "dh_p99": 16.21017736816406,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.5204310693740845,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.9997958444595337,
+          "proto_norm_max_median": 0.999799370765686,
+          "proto_norm_mean_mean": 0.9936755191802978,
+          "proto_norm_mean_median": 0.9937264323234558
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.056061871349811554,
+        "hierarchy_stats": {
+          "alpha": 0.2593716084957123,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 1.0697561502456665,
+            "p90": 1.4939121007919312,
+            "p99": 1.6229392290115356,
+            "mean": 0.9107093811035156,
+            "max": 1.7404108047485352
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.9516955614089966,
+            "p99": 0.9968475103378296,
+            "max": 0.9998877048492432
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 7,
+      "metrics": {
+        "loss": 0.5130389562129974,
+        "miou": 0.3453025221824646,
+        "tde": 0.44391645216941833,
+        "hcs": 0.8801098399162293,
+        "hyperbolic": {
+          "h_norm_mean": 0.962801682472229,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 8.295539821624756,
+          "dh_p90": 15.38312718963623,
+          "dh_p99": 16.190531265258787,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.5025459931373596,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.9998910549163819,
+          "proto_norm_max_median": 0.9998927712440491,
+          "proto_norm_mean_mean": 0.9945933897972107,
+          "proto_norm_mean_median": 0.9946136474609375
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.058467745780944824,
+        "hierarchy_stats": {
+          "alpha": 0.2598392367362976,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 1.0235923528671265,
+            "p90": 1.50435209274292,
+            "p99": 1.6399580240249634,
+            "mean": 0.9253526926040649,
+            "max": 1.7797311544418335
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.9703967571258545,
+            "p99": 0.9988820552825928,
+            "max": 0.9998473525047302
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 8,
+      "metrics": {
+        "loss": 0.49502872405052184,
+        "miou": 0.34605345129966736,
+        "tde": 0.44899009704589843,
+        "hcs": 0.8816530785560608,
+        "hyperbolic": {
+          "h_norm_mean": 0.9632120532989502,
+          "h_norm_max": 0.9999901065826416,
+          "inside_ball": 1.0,
+          "dh_p50": 8.454659873962402,
+          "dh_p90": 15.41497548675537,
+          "dh_p99": 16.186944091796875,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.48474373683929445,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.999936764717102,
+          "proto_norm_max_median": 0.9999368786811829,
+          "proto_norm_mean_mean": 0.9952157826423645,
+          "proto_norm_mean_median": 0.9952563643455505
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.05416973680257797,
+        "hierarchy_stats": {
+          "alpha": 0.2619924545288086,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 1.1031064987182617,
+            "p90": 1.5026047229766846,
+            "p99": 1.6528650522232056,
+            "mean": 0.9441065788269043,
+            "max": 1.8291072845458984
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.9758764505386353,
+            "p99": 0.9989579916000366,
+            "max": 0.9999354481697083
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 9,
+      "metrics": {
+        "loss": 0.4801670481681824,
+        "miou": 0.35213252902030945,
+        "tde": 0.438156210899353,
+        "hcs": 0.8827686095237732,
+        "hyperbolic": {
+          "h_norm_mean": 0.9631490364074707,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 8.48155869293213,
+          "dh_p90": 15.527687576293946,
+          "dh_p99": 16.20375305175781,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.47009237875938414,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.9999602716445923,
+          "proto_norm_max_median": 0.9999602437019348,
+          "proto_norm_mean_mean": 0.9956440449714661,
+          "proto_norm_mean_median": 0.9956666827201843
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.061541810631752014,
+        "hierarchy_stats": {
+          "alpha": 0.26259946823120117,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 1.0787855386734009,
+            "p90": 1.5013478994369507,
+            "p99": 1.675721526145935,
+            "mean": 0.9097417593002319,
+            "max": 1.8182355165481567
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.9768313765525818,
+            "p99": 0.998447835445404,
+            "max": 0.9999367594718933
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 10,
+      "metrics": {
+        "loss": 0.4671137113571167,
+        "miou": 0.3539239466190338,
+        "tde": 0.4399032485485077,
+        "hcs": 0.8792261972427368,
+        "hyperbolic": {
+          "h_norm_mean": 0.9622525148391724,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 8.51821061706543,
+          "dh_p90": 15.488124282836914,
+          "dh_p99": 16.211534133911133,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.45718936161994933,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.9999739128112793,
+          "proto_norm_max_median": 0.9999744296073914,
+          "proto_norm_mean_mean": 0.995982791519165,
+          "proto_norm_mean_median": 0.9959864020347595
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.04284508526325226,
+        "hierarchy_stats": {
+          "alpha": 0.26378321647644043,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 1.0587412118911743,
+            "p90": 1.4371275901794434,
+            "p99": 1.6080344915390015,
+            "mean": 0.9076359272003174,
+            "max": 1.7219767570495605
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.966665506362915,
+            "p99": 0.9991505146026611,
+            "max": 0.9998306632041931
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 11,
+      "metrics": {
+        "loss": 0.45381132340431213,
+        "miou": 0.35467690229415894,
+        "tde": 0.4396607279777527,
+        "hcs": 0.8805527982711792,
+        "hyperbolic": {
+          "h_norm_mean": 0.9633336133956909,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 8.721658210754395,
+          "dh_p90": 15.620257431030273,
+          "dh_p99": 16.25462825012207,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.4440368139266968,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.9999823204040528,
+          "proto_norm_max_median": 0.999982476234436,
+          "proto_norm_mean_mean": 0.9962414357185364,
+          "proto_norm_mean_median": 0.9962417483329773
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.04913012310862541,
+        "hierarchy_stats": {
+          "alpha": 0.2631162106990814,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 1.026631474494934,
+            "p90": 1.4465919733047485,
+            "p99": 1.644142985343933,
+            "mean": 0.8991110324859619,
+            "max": 1.778644323348999
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.9690465331077576,
+            "p99": 0.9982502460479736,
+            "max": 0.9997890591621399
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 12,
+      "metrics": {
+        "loss": 0.4432383212566376,
+        "miou": 0.3539974093437195,
+        "tde": 0.4372682664394379,
+        "hcs": 0.8796067638397217,
+        "hyperbolic": {
+          "h_norm_mean": 0.9637553591728211,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 8.583207927703857,
+          "dh_p90": 15.602219779968262,
+          "dh_p99": 16.262836807250977,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.4336196750164032,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.9999872365951538,
+          "proto_norm_max_median": 0.9999873638153076,
+          "proto_norm_mean_mean": 0.9964568118095398,
+          "proto_norm_mean_median": 0.9964917302131653
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.041722893714904785,
+        "hierarchy_stats": {
+          "alpha": 0.2625662088394165,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 1.0497740507125854,
+            "p90": 1.420729160308838,
+            "p99": 1.6458909511566162,
+            "mean": 0.9079340696334839,
+            "max": 1.752118706703186
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.9671357870101929,
+            "p99": 0.9992885589599609,
+            "max": 0.9999120235443115
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 13,
+      "metrics": {
+        "loss": 0.43218093233108523,
+        "miou": 0.3524777889251709,
+        "tde": 0.4384463248252869,
+        "hcs": 0.8784037723541259,
+        "hyperbolic": {
+          "h_norm_mean": 0.96251078748703,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 8.630264038085938,
+          "dh_p90": 15.621969367980958,
+          "dh_p99": 16.28165216064453,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.42262644877433775,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.9999897934913635,
+          "proto_norm_max_median": 0.999989926815033,
+          "proto_norm_mean_mean": 0.9966123418807984,
+          "proto_norm_mean_median": 0.9966252446174622
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.048629239201545715,
+        "hierarchy_stats": {
+          "alpha": 0.2626441419124603,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 1.0361210107803345,
+            "p90": 1.4252550601959229,
+            "p99": 1.6624749898910522,
+            "mean": 0.9086086750030518,
+            "max": 1.7569036483764648
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.9778955578804016,
+            "p99": 0.9990228414535522,
+            "max": 0.9999018907546997
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 14,
+      "metrics": {
+        "loss": 0.42132137145996096,
+        "miou": 0.3574727177619934,
+        "tde": 0.43851937985420225,
+        "hcs": 0.8796235876083374,
+        "hyperbolic": {
+          "h_norm_mean": 0.9616395869255066,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 8.676482997894286,
+          "dh_p90": 15.642587074279785,
+          "dh_p99": 16.305256637573244,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.41189916343688965,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.9999899760246277,
+          "proto_norm_max_median": 0.9999899864196777,
+          "proto_norm_mean_mean": 0.9967566210746766,
+          "proto_norm_mean_median": 0.9967443346977234
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.047695085406303406,
+        "hierarchy_stats": {
+          "alpha": 0.2595421075820923,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 1.0554574728012085,
+            "p90": 1.43450129032135,
+            "p99": 1.6503880023956299,
+            "mean": 0.900476336479187,
+            "max": 1.7079941034317017
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.9758509993553162,
+            "p99": 0.9989451169967651,
+            "max": 0.9999436140060425
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 15,
+      "metrics": {
+        "loss": 0.4121288495063782,
+        "miou": 0.35515445470809937,
+        "tde": 0.4386763756275177,
+        "hcs": 0.8802179036140442,
+        "hyperbolic": {
+          "h_norm_mean": 0.9600078496932983,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 8.591505569458008,
+          "dh_p90": 15.622052856445313,
+          "dh_p99": 16.303150497436523,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.4027791645526886,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.999989978981018,
+          "proto_norm_max_median": 0.9999899864196777,
+          "proto_norm_mean_mean": 0.9968737301826477,
+          "proto_norm_mean_median": 0.9968757033348083
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.0452023446559906,
+        "hierarchy_stats": {
+          "alpha": 0.2581629157066345,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 1.0463967323303223,
+            "p90": 1.3999234437942505,
+            "p99": 1.590512752532959,
+            "mean": 0.8792681097984314,
+            "max": 1.7215099334716797
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.9830484986305237,
+            "p99": 0.9993552565574646,
+            "max": 0.9999434947967529
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 16,
+      "metrics": {
+        "loss": 0.4045071535110474,
+        "miou": 0.3560613691806793,
+        "tde": 0.44244576859474183,
+        "hcs": 0.8795587925910949,
+        "hyperbolic": {
+          "h_norm_mean": 0.9632970004081726,
+          "h_norm_max": 0.9999901061058044,
+          "inside_ball": 1.0,
+          "dh_p50": 8.889159561157227,
+          "dh_p90": 15.67318635559082,
+          "dh_p99": 16.32375392150879,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.39526231966018677,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.999989978313446,
+          "proto_norm_max_median": 0.9999899864196777,
+          "proto_norm_mean_mean": 0.9969578159332275,
+          "proto_norm_mean_median": 0.9969646334648132
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.04816223308444023,
+        "hierarchy_stats": {
+          "alpha": 0.25756123661994934,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 1.0575392246246338,
+            "p90": 1.3983738422393799,
+            "p99": 1.6237257719039917,
+            "mean": 0.8867439031600952,
+            "max": 1.773436188697815
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.9860363006591797,
+            "p99": 0.999252438545227,
+            "max": 0.9998235702514648
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 17,
+      "metrics": {
+        "loss": 0.39674488887786863,
+        "miou": 0.35718685388565063,
+        "tde": 0.43791173672676087,
+        "hcs": 0.8822398595809936,
+        "hyperbolic": {
+          "h_norm_mean": 0.9608589763641358,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 8.58466484451294,
+          "dh_p90": 15.664193878173828,
+          "dh_p99": 16.332087814331054,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.38762169070243835,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.9999899848937989,
+          "proto_norm_max_median": 0.9999899864196777,
+          "proto_norm_mean_mean": 0.9970269086837769,
+          "proto_norm_mean_median": 0.9970340728759766
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.04349745437502861,
+        "hierarchy_stats": {
+          "alpha": 0.25404366850852966,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 0.9616793394088745,
+            "p90": 1.3743783235549927,
+            "p99": 1.5875110626220703,
+            "mean": 0.8484344482421875,
+            "max": 1.7154943943023682
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.9819623231887817,
+            "p99": 0.9989369511604309,
+            "max": 0.999836802482605
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 18,
+      "metrics": {
+        "loss": 0.38989842319488527,
+        "miou": 0.35855022072792053,
+        "tde": 0.4401309132575989,
+        "hcs": 0.8824258284568787,
+        "hyperbolic": {
+          "h_norm_mean": 0.9603488216400147,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 8.40571734237671,
+          "dh_p90": 15.638470573425293,
+          "dh_p99": 16.33409568786621,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.38091619801521304,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.9999899837493896,
+          "proto_norm_max_median": 0.9999899864196777,
+          "proto_norm_mean_mean": 0.9971059980392456,
+          "proto_norm_mean_median": 0.997100830078125
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.043579939752817154,
+        "hierarchy_stats": {
+          "alpha": 0.25212183594703674,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 1.0673319101333618,
+            "p90": 1.3891186714172363,
+            "p99": 1.5908730030059814,
+            "mean": 0.9019040465354919,
+            "max": 1.6913673877716064
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.976142168045044,
+            "p99": 0.9989491105079651,
+            "max": 0.9998665452003479
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 19,
+      "metrics": {
+        "loss": 0.3831867768287659,
+        "miou": 0.36292293667793274,
+        "tde": 0.43936241602897647,
+        "hcs": 0.8817824182510376,
+        "hyperbolic": {
+          "h_norm_mean": 0.9591395173072815,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 8.609095520019531,
+          "dh_p90": 15.666661499023437,
+          "dh_p99": 16.34822718811035,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.37427844247817993,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.9999899896621705,
+          "proto_norm_max_median": 0.9999899864196777,
+          "proto_norm_mean_mean": 0.9971717313766479,
+          "proto_norm_mean_median": 0.9971714019775391
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.04247181490063667,
+        "hierarchy_stats": {
+          "alpha": 0.24958932399749756,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 0.9991940259933472,
+            "p90": 1.3694707155227661,
+            "p99": 1.5665302276611328,
+            "mean": 0.8727166056632996,
+            "max": 1.7338882684707642
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.9864342212677002,
+            "p99": 0.9994248747825623,
+            "max": 0.9999427795410156
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 20,
+      "metrics": {
+        "loss": 0.3766252694129944,
+        "miou": 0.35944586992263794,
+        "tde": 0.44233028817176817,
+        "hcs": 0.8817851123809815,
+        "hyperbolic": {
+          "h_norm_mean": 0.9585306487083435,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 8.49073125076294,
+          "dh_p90": 15.629892768859863,
+          "dh_p99": 16.338013076782225,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "ce_loss": 0.3678516254425049,
+        "proto_radial_penalty": 0.0,
+        "proto_radial_penalty_state": null,
+        "pixel_radial_penalty": 0.0,
+        "pixel_radial_penalty_state": null,
+        "proto_classifier_state": {
+          "n": 625,
+          "proto_norm_max_mean": 0.9999899861335755,
+          "proto_norm_max_median": 0.9999899864196777,
+          "proto_norm_mean_mean": 0.9972019619941711,
+          "proto_norm_mean_median": 0.9972072839736938
+        },
+        "gyroplane_classifier_state": null,
+        "hierarchy_loss": 0.04648258537054062,
+        "hierarchy_stats": {
+          "alpha": 0.24605295062065125,
+          "nan_count": 0,
+          "d_stats": {
+            "p50": 0.9687821865081787,
+            "p90": 1.347005009651184,
+            "p99": 1.577630639076233,
+            "mean": 0.8213628530502319,
+            "max": 1.7083666324615479
+          },
+          "norm_stats": {
+            "p50": 0.0,
+            "p90": 0.9821320176124573,
+            "p99": 0.9996181130409241,
+            "max": 0.9999481439590454
+          },
+          "num_pairs": 1024,
+          "num_triplets": 0
+        },
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    }
+  ],
+  "best": {
+    "epoch": 19,
+    "miou": 0.36292293667793274
+  }
+}

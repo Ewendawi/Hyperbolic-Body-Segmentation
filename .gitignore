@@ -1,0 +1,68 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution and packaging
+build/
+dist/
+eggs/
+*.egg-info/
+.installed.cfg
+pip-wheel-metadata/
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.cache/
+
+# Type checking caches
+.mypy_cache/
+.dmypy.json
+.pyre/
+.pytype/
+
+# Virtual environments
+env/
+env.bak/
+venv/
+venv.bak/
+.env/
+.venv/
+
+# IDE/editor settings
+.idea/
+.vscode/
+
+# macOS files
+.DS_Store
+AppleDouble
+.LSOverride
+
+# Runtime data and logs
+data/
+data*/
+logs/
+*.log
+
+# PyInstaller artifacts
+*.spec
+
+# Misc
+*.pyc
+*.pyo
+*.pyd
+
+
+Plan.md
+n.md
+ml.md
+.mplconfig
+*.zip
+runs/

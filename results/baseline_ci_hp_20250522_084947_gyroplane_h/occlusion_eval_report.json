@@ -1,0 +1,208 @@
+{
+  "config": {
+    "seed": 42,
+    "device": "cuda",
+    "num_workers": 4,
+    "debug": {
+      "backbone_grad": false,
+      "backbone_grad_steps": 3
+    },
+    "data": {
+      "dataset": "cihp",
+      "prefix": "/kaggle/input/hb-pose-data",
+      "train_list": "data/cihp/train.txt",
+      "val_list": "data/cihp/val.txt",
+      "num_classes": 20,
+      "image_size": 384,
+      "train_limit": 20000,
+      "val_limit": 4000
+    },
+    "train": {
+      "epochs": 20,
+      "batch_size": 16,
+      "use_amp": true,
+      "lr": 0.001,
+      "backbone_lr": 0.0001,
+      "weight_decay": 0.0001,
+      "eval_every": 1,
+      "save_dir": "runs/baseline_ci_hp"
+    },
+    "model": {
+      "name": "hrnet_w18_hyperbolic",
+      "backbone_name": "hrnet_w18_small",
+      "pretrained": true,
+      "head_channels": 256,
+      "dropout": 0.0,
+      "freeze_backbone": true,
+      "backbone_train_keys": [
+        "stage3",
+        "stage4"
+      ]
+    },
+    "hyperbolic": {
+      "enable_debug": true,
+      "model": "poincare",
+      "dim": 32,
+      "curvature": 1.0,
+      "clip_r": 0.99999,
+      "scale_init": 0.1,
+      "trainable_scale": false,
+      "trainable_curvature": false,
+      "dh_sample_k": 1024,
+      "use_distance_classifier": false,
+      "distance_temperature": 1.2,
+      "distance_proto_radial_penalty_r0": 0.98,
+      "distance_proto_radial_penalty_weight": 0.0,
+      "distance_proto_radial_penalty_mode": "hinge",
+      "pixel_radial_penalty_r0": 0.9999,
+      "pixel_radial_penalty_weight": 0.0,
+      "pixel_radial_penalty_mode": "hinge",
+      "pixel_radial_penalty_sample_k": 8192,
+      "use_gyroplane_classifier": true,
+      "gyroplane_temperature": 1.2,
+      "gyroplane_num_chunk": 1
+    },
+    "hierarchy_loss": {
+      "enable": true,
+      "weight": 0.2,
+      "mode": "regression",
+      "sampling": "prototype",
+      "samples_per_part": 16,
+      "pairs_per_batch": 1024,
+      "triplets_per_batch": 1024,
+      "same_class_target": 0.5,
+      "alpha_init": 0.0,
+      "alpha_ema": 0.99,
+      "alpha_warmup_steps": 200,
+      "nan_to_num": true,
+      "ignore_index": 0
+    },
+    "consistency_loss": {
+      "enable": false,
+      "weight": 0.05,
+      "mode": "tangent_mean",
+      "sampling": "prototype",
+      "samples_per_part": 16,
+      "min_children": 2,
+      "ignore_index": 0,
+      "edge_hops": 2,
+      "edge_pairs_per_image": 128,
+      "edge_loss": "hinge",
+      "edge_tau": 1.0,
+      "nan_to_num": true
+    }
+  },
+  "checkpoint": "/kaggle/input/hy-pose-ckpt/results/results/baseline_ci_hp_20251222_084947_gyroplane_h/best.pt",
+  "split": "val",
+  "occlusion": {
+    "p_list": [
+      0.0,
+      0.1,
+      0.2,
+      0.3
+    ],
+    "base_config": null
+  },
+  "epochs": [
+    {
+      "epoch": 0.0,
+      "p": 0.0,
+      "metrics": {
+        "loss": null,
+        "miou": 0.3874323070049286,
+        "tde": 0.4293454124927521,
+        "hcs": 0.8586738793849945,
+        "hyperbolic": {
+          "h_norm_mean": 0.9982899308204651,
+          "h_norm_max": 0.9999901061058044,
+          "inside_ball": 1.0,
+          "dh_p50": 15.25764781188965,
+          "dh_p90": 16.381962509155272,
+          "dh_p99": 16.5372484664917,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "hierarchy_loss": null,
+        "hierarchy_stats": null,
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 0.1,
+      "p": 0.1,
+      "metrics": {
+        "loss": null,
+        "miou": 0.3225513696670532,
+        "tde": 0.5432012991905213,
+        "hcs": 0.8523501756191254,
+        "hyperbolic": {
+          "h_norm_mean": 0.998079405784607,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 15.190158023834229,
+          "dh_p90": 16.37682266998291,
+          "dh_p99": 16.539178031921388,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "hierarchy_loss": null,
+        "hierarchy_stats": null,
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 0.2,
+      "p": 0.2,
+      "metrics": {
+        "loss": null,
+        "miou": 0.2868115305900574,
+        "tde": 0.6217719501256943,
+        "hcs": 0.8489128539562225,
+        "hyperbolic": {
+          "h_norm_mean": 0.9980431425571442,
+          "h_norm_max": 0.9999901056289673,
+          "inside_ball": 1.0,
+          "dh_p50": 15.163375133514405,
+          "dh_p90": 16.37746688079834,
+          "dh_p99": 16.539719818115234,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "hierarchy_loss": null,
+        "hierarchy_stats": null,
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 0.3,
+      "p": 0.3,
+      "metrics": {
+        "loss": null,
+        "miou": 0.2575826048851013,
+        "tde": 0.6891725106239319,
+        "hcs": 0.8455395267009735,
+        "hyperbolic": {
+          "h_norm_mean": 0.9980410165786743,
+          "h_norm_max": 0.9999901058673859,
+          "inside_ball": 1.0,
+          "dh_p50": 15.14677624130249,
+          "dh_p90": 16.37488656616211,
+          "dh_p99": 16.539060333251953,
+          "scale": 0.10000000149011612,
+          "curvature": 1.0
+        },
+        "hierarchy_loss": null,
+        "hierarchy_stats": null,
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    }
+  ],
+  "best": {
+    "epoch": 0.0,
+    "miou": 0.3874323070049286
+  }
+}

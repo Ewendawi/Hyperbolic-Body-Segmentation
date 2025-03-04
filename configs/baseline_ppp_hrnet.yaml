@@ -1,0 +1,90 @@
+seed: 42          # global random seed for reproducibility
+device: cuda      # default training device ("cuda" or "cpu")
+num_workers: 4    # DataLoader workers for loading data
+
+data:
+  dataset: ppp     # which dataset to use (here: PASCAL-Person-Part)
+  prefix: ./       # path prefix added to train_list / val_list
+  train_list: data/ppp/train.txt  # text file listing training images + masks
+  val_list: data/ppp/val.txt      # text file listing validation images + masks
+  num_classes: 8   # number of semantic classes (PPP has 8)
+  image_size: 384  # resize shorter/longer side to a square of this size
+  # train_limit: 32  # optionally limit number of training samples for debugging
+  # val_limit: 16    # optionally limit number of validation samples for debugging
+
+train:
+  epochs: 20           # total training epochs
+  batch_size: 16       # images per mini-batch
+  use_amp: true        # enable mixed-precision training (AMP)
+  lr: 1.0e-3           # learning rate for the head / non-backbone params
+  backbone_lr: 1.0e-4  # learning rate for backbone parameters
+  weight_decay: 1.0e-4 # AdamW weight decay (L2 regularization)
+  log_num_in_epoch: 2  # how many times to log progress per epoch
+  eval_every: 1        # run validation every N epochs
+  save_dir: runs/baseline_ppp_hrnet  # base directory for checkpoints and reports
+
+model:
+  name: hrnet_w18_hyperbolic       # model variant: simple_seg | hrnet_w18_hyperbolic | hrnet_w18
+  backbone_name: hrnet_w18_small   # HRNet backbone type
+  pretrained: true                 # load ImageNet-pretrained backbone weights
+  head_channels: 256               # channels in the segmentation head
+  dropout: 0.0                     # dropout rate in the head
+  freeze_backbone: true            # if true, do not update backbone weights
+  use_hyper_distance_classifier: true  # use -d_H(h, prototype_c) as logits (hyperbolic prototype classifier)
+  hyper_distance_temperature: 1.0      # logits scale; smaller => sharper, larger => softer
+  # use_hyper_gyroplane_classifier: false  # gyroplane (hyperbolic hyperplane) logits; mutually exclusive with use_hyper_distance_classifier
+  # hyper_gyroplane_temperature: 1.0       # logits scale for gyroplane classifier
+
+hyperbolic:
+  enable_debug: True  # enable extra debug stats (norms, distances, etc.)
+
+  model: poincare     # hyperbolic model type (Poincaré ball)
+  dim: 32             # hyperbolic embedding dimensionality
+  curvature: 1.0      # curvature parameter c (>0)
+  clip_r: 0.99999     # maximum radius to clip points inside the ball
+
+  scale_init: 0.1         # initial distance scaling factor (try 0.01–0.1)
+  trainable_scale: false  # whether the scale is learnable
+  trainable_curvature: false  # whether the curvature is learnable
+
+  dh_sample_k: 1024    # max number of samples for distance statistics
+
+
+hierarchy_loss:
+  enable: true
+  weight: 0.1             # weight of hierarchy loss in the total objective
+
+  geometry: poincare      # "poincare" (hyperbolic) or "euclidean" (for non-hyperbolic feature maps)
+  mode: regression        # "regression" (distance regression) or "ranking" (triplet ranking)
+  sampling: prototype     # "pixel" or "prototype" sampling from hyperbolic features
+  samples_per_part: 16    # samples per class/part for building prototypes or pixels
+  pairs_per_batch: 1024   # max number of (i,j) pairs per batch (regression mode)
+
+  triplets_per_batch: 1024  # max number of (a,p,n) triplets per batch (ranking mode)
+  same_class_target: 0.5  # positive target distance for same-class pairs to avoid collapse
+
+  alpha_init: 0.0         # initial scaling factor alpha for tree distances (<=0 means estimate from batch)
+  alpha_ema: 0.99         # EMA factor when updating alpha from batch statistics
+  alpha_warmup_steps: 200 # steps to wait before starting to update alpha
+
+  nan_to_num: true        # replace NaN/Inf in loss with finite numbers
+  ignore_index: 0         # label id to ignore (usually background)
+
+
+consistency_loss:
+  enable: false          # enable/disable consistency regularization
+  weight: 0.02           # weight of consistency loss in the total objective
+
+  mode: tangent_mean     # "tangent_mean" (group barycenter) or "edge" (pairwise)
+  sampling: prototype    # "pixel" or "prototype"; usually keep consistent with hierarchy_loss
+  samples_per_part: 16   # samples per class/part for building prototypes or pixels
+
+  min_children: 2        # minimum number of valid labels in a group to use it
+  ignore_index: 0        # label id to ignore (usually background)
+
+  # edge-only parameters (used when mode == "edge")
+  edge_hops: 2               # tree-distance threshold for connected label pairs
+  edge_pairs_per_image: 128  # max number of label pairs per image
+  edge_loss: hinge           # "hinge" (relu(d - tau)) or "pull" (minimize d)
+  edge_tau: 1.0              # hinge distance threshold
+  nan_to_num: true           # replace NaN/Inf in consistency loss with finite numbers

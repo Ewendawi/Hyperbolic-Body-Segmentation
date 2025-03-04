@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hyperbolic-pose"
+version = "0.1.0"
+description = "Skeleton project for hyperbolic body segmentation experiments."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "Proprietary" }
+authors = [
+  { name = "Lee" }
+]
+dependencies = [
+  "numpy",
+  "pillow",
+  "pyyaml",
+  "torch",
+  "torchvision",
+  "scipy",
+  "tqdm",
+  "matplotlib",
+  "timm"
+]
+
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["hyperbolic_pose*"]
+

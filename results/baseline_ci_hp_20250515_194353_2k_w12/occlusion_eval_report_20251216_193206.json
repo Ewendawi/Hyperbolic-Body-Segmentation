@@ -1,0 +1,161 @@
+{
+  "config": {
+    "seed": 42,
+    "device": "cuda",
+    "num_workers": 4,
+    "debug": {
+      "backbone_grad": false,
+      "backbone_grad_steps": 3
+    },
+    "data": {
+      "dataset": "cihp",
+      "prefix": "./",
+      "train_list": "data/cihp/train.txt",
+      "val_list": "data/cihp/val.txt",
+      "num_classes": 20,
+      "image_size": 384,
+      "train_limit": 20000,
+      "val_limit": 4000
+    },
+    "train": {
+      "epochs": 20,
+      "batch_size": 32,
+      "use_amp": true,
+      "lr": 0.001,
+      "backbone_lr": 0.0001,
+      "weight_decay": 0.0001,
+      "log_num_in_epoch": 1,
+      "eval_every": 1,
+      "save_dir": "runs/baseline_ci_hp"
+    },
+    "model": {
+      "name": "hrnet_w18",
+      "backbone_name": "hrnet_w18_small",
+      "pretrained": true,
+      "head_channels": 256,
+      "dropout": 0.0,
+      "freeze_backbone": true,
+      "backbone_train_keys": [
+        "stage4"
+      ],
+      "use_hyper_in_logits": true
+    },
+    "hyperbolic": {
+      "enable_debug": true,
+      "model": "poincare",
+      "dim": 32,
+      "curvature": 1.0,
+      "clip_r": 0.99999,
+      "scale_init": 0.1,
+      "trainable_scale": false,
+      "trainable_curvature": false,
+      "dh_sample_k": 1024
+    },
+    "hierarchy_loss": {
+      "enable": true,
+      "weight": 0.1,
+      "mode": "regression",
+      "sampling": "prototype",
+      "samples_per_part": 16,
+      "pairs_per_batch": 1024,
+      "triplets_per_batch": 1024,
+      "same_class_target": 0.5,
+      "alpha_init": 0.0,
+      "alpha_ema": 0.99,
+      "alpha_warmup_steps": 200,
+      "nan_to_num": true,
+      "ignore_index": 0
+    },
+    "consistency_loss": {
+      "enable": false,
+      "weight": 0.05,
+      "mode": "tangent_mean",
+      "sampling": "prototype",
+      "samples_per_part": 16,
+      "min_children": 2,
+      "ignore_index": 0,
+      "edge_hops": 2,
+      "edge_pairs_per_image": 128,
+      "edge_loss": "hinge",
+      "edge_tau": 1.0,
+      "nan_to_num": true
+    }
+  },
+  "checkpoint": "runs/baseline_ci_hp_20251215_194353_2k_w12/best.pt",
+  "split": "val",
+  "occlusion": {
+    "p_list": [
+      0.0,
+      0.1,
+      0.2,
+      0.3
+    ],
+    "base_config": null
+  },
+  "epochs": [
+    {
+      "epoch": 0.0,
+      "p": 0.0,
+      "metrics": {
+        "loss": null,
+        "miou": 0.3981977105140686,
+        "tde": 0.44401462588991436,
+        "hcs": 0.8604646580559867,
+        "hyperbolic": null,
+        "hierarchy_loss": null,
+        "hierarchy_stats": null,
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 0.1,
+      "p": 0.1,
+      "metrics": {
+        "loss": null,
+        "miou": 0.3342422842979431,
+        "tde": 0.6089163805757251,
+        "hcs": 0.8488434978893825,
+        "hyperbolic": null,
+        "hierarchy_loss": null,
+        "hierarchy_stats": null,
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 0.2,
+      "p": 0.2,
+      "metrics": {
+        "loss": null,
+        "miou": 0.2677830159664154,
+        "tde": 0.7477855171476092,
+        "hcs": 0.836077162197658,
+        "hyperbolic": null,
+        "hierarchy_loss": null,
+        "hierarchy_stats": null,
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 0.3,
+      "p": 0.3,
+      "metrics": {
+        "loss": null,
+        "miou": 0.219538614153862,
+        "tde": 0.8590455395834786,
+        "hcs": 0.8262824160712106,
+        "hyperbolic": null,
+        "hierarchy_loss": null,
+        "hierarchy_stats": null,
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    }
+  ],
+  "best": {
+    "epoch": 0.0,
+    "miou": 0.3981977105140686
+  }
+}

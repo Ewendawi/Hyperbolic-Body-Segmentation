@@ -1,0 +1,9 @@
+numpy
+Pillow
+PyYAML
+torch
+torchvision
+scipy
+tqdm
+matplotlib
+timm

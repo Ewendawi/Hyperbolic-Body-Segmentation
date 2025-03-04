@@ -1,0 +1,174 @@
+{
+  "config": {
+    "seed": 42,
+    "device": "cuda",
+    "num_workers": 4,
+    "debug": {
+      "backbone_grad": false,
+      "backbone_grad_steps": 3,
+      "print_timing": false
+    },
+    "data": {
+      "dataset": "cihp",
+      "prefix": "/kaggle/input/hb-pose-data",
+      "train_list": "data/cihp/train.txt",
+      "val_list": "data/cihp/val.txt",
+      "num_classes": 20,
+      "image_size": 384,
+      "train_limit": 20000,
+      "val_limit": 4000
+    },
+    "train": {
+      "epochs": 20,
+      "batch_size": 16,
+      "use_amp": true,
+      "lr": 0.001,
+      "backbone_lr": 0.0001,
+      "weight_decay": 0.0001,
+      "eval_every": 1,
+      "save_dir": "runs/baseline_ci_hp"
+    },
+    "model": {
+      "name": "hrnet_w18",
+      "backbone_name": "hrnet_w18_small",
+      "pretrained": true,
+      "head_channels": 256,
+      "dropout": 0.0,
+      "freeze_backbone": true,
+      "backbone_train_keys": [
+        "stage3",
+        "stage4"
+      ]
+    },
+    "hyperbolic": {
+      "enable_debug": true,
+      "model": "poincare",
+      "dim": 32,
+      "curvature": 1.0,
+      "clip_r": 0.99999,
+      "scale_init": 0.1,
+      "trainable_scale": false,
+      "trainable_curvature": false,
+      "dh_sample_k": 1024,
+      "use_distance_classifier": true,
+      "distance_temperature": 1.2,
+      "distance_proto_radial_penalty_r0": 0.98,
+      "distance_proto_radial_penalty_weight": 0.05,
+      "distance_proto_radial_penalty_mode": "hinge",
+      "pixel_radial_penalty_r0": 0.9999,
+      "pixel_radial_penalty_weight": 0.01,
+      "pixel_radial_penalty_mode": "hinge",
+      "pixel_radial_penalty_sample_k": 8192,
+      "use_gyroplane_classifier": false,
+      "gyroplane_temperature": 1.2,
+      "gyroplane_num_chunk": 1
+    },
+    "hierarchy_loss": {
+      "enable": true,
+      "weight": 0.2,
+      "geometry": "euclidean",
+      "mode": "regression",
+      "sampling": "prototype",
+      "samples_per_part": 16,
+      "pairs_per_batch": 1024,
+      "triplets_per_batch": 1024,
+      "same_class_target": 0.5,
+      "alpha_init": 0.0,
+      "alpha_ema": 0.99,
+      "alpha_warmup_steps": 200,
+      "nan_to_num": true,
+      "ignore_index": 0
+    },
+    "consistency_loss": {
+      "enable": false,
+      "weight": 0.05,
+      "mode": "tangent_mean",
+      "sampling": "prototype",
+      "samples_per_part": 16,
+      "min_children": 2,
+      "ignore_index": 0,
+      "edge_hops": 2,
+      "edge_pairs_per_image": 128,
+      "edge_loss": "hinge",
+      "edge_tau": 1.0,
+      "nan_to_num": true
+    }
+  },
+  "checkpoint": "/kaggle/input/hy-pose-ckpt/results/results/baseline_ci_hp_20251222_130654_w12_h/best.pt",
+  "split": "val",
+  "occlusion": {
+    "p_list": [
+      0.0,
+      0.1,
+      0.2,
+      0.3
+    ],
+    "base_config": null
+  },
+  "epochs": [
+    {
+      "epoch": 0.0,
+      "p": 0.0,
+      "metrics": {
+        "loss": null,
+        "miou": 0.39533939957618713,
+        "tde": 0.4256801889538765,
+        "hcs": 0.8620693867206574,
+        "hyperbolic": null,
+        "hierarchy_loss": null,
+        "hierarchy_stats": null,
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 0.1,
+      "p": 0.1,
+      "metrics": {
+        "loss": null,
+        "miou": 0.3227352201938629,
+        "tde": 0.5623262552022934,
+        "hcs": 0.8538470430374145,
+        "hyperbolic": null,
+        "hierarchy_loss": null,
+        "hierarchy_stats": null,
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 0.2,
+      "p": 0.2,
+      "metrics": {
+        "loss": null,
+        "miou": 0.2833523154258728,
+        "tde": 0.6492361505031585,
+        "hcs": 0.8489592497348786,
+        "hyperbolic": null,
+        "hierarchy_loss": null,
+        "hierarchy_stats": null,
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    },
+    {
+      "epoch": 0.3,
+      "p": 0.3,
+      "metrics": {
+        "loss": null,
+        "miou": 0.2556297779083252,
+        "tde": 0.7111151970624924,
+        "hcs": 0.8448892421722413,
+        "hyperbolic": null,
+        "hierarchy_loss": null,
+        "hierarchy_stats": null,
+        "consistency_loss": null,
+        "consistency_stats": null
+      }
+    }
+  ],
+  "best": {
+    "epoch": 0.0,
+    "miou": 0.39533939957618713
+  }
+}
